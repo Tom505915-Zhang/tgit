@@ -165,11 +165,19 @@ void log(){
 		object j=read_obj(id);
 		if(j.type!="commit")break;
 
-		string data=j.data;
-		size_t parent_start=data.find('p');
-		size_t line_end=data.find('\n',parent_start);
-		size_t hash_start=data.find(' ',parent_start);
-		string hash=data.substr(hash_start+1,line_end);
+		stringstream ss(j.data);
+		string data,hash;
+		while(getline(ss,data)){
+			if(data.empty())break;
+			
+			if(data.substr(0,7)!="parent ")continue;
+			hash=data.substr(7);
+			break;
+		}
 
-		cout<<j;
+		cout<<"commit "<<id<<'\n';
+		cout<<j.data<<"\n\n";
+		
+		id=hash;
+	}
 }
