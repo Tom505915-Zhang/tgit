@@ -149,3 +149,27 @@ string commit(const string& message,const string& author){
 	
 	return id;
 }
+
+void log(){
+	ifstream head(".tgit/HEAD");
+	string ref;
+	getline(head,ref);
+	
+	string branch_path=".tgit/"+ref.substr(5);
+	
+	ifstream branch(branch_path);
+	string id;
+	getline(branch,id);
+
+	while(!id.empty()){
+		object j=read_obj(id);
+		if(j.type!="commit")break;
+
+		string data=j.data;
+		size_t parent_start=data.find('p');
+		size_t line_end=data.find('\n',parent_start);
+		size_t hash_start=data.find(' ',parent_start);
+		string hash=data.substr(hash_start+1,line_end);
+
+		cout<<j;
+}
